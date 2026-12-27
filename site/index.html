@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare US desktop monitors by exact model code, published prices, review distributions, and independent testing.">
+<title>Panel Atlas · Monitor explorer</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="metrics.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a href="./" class="brand"><img alt="" src="mark.svg" width="33" height="33">Panel Atlas</a>
+<nav><button data-page="explore">Explorer</button><button data-page="compare">Compare <b id="count">0</b></button><button data-page="sources">Sources & method</button></nav>
+<a class="git" href="https://github.com/Kejjeh/monitor-intelligence">GitHub ↗</a>
+</div></header>
+<main class="wrap">
+<div id="loading" role="status">Reading the catalog…</div>
+<section id="explore" hidden>
+<div class="title"><div><h1>Monitor explorer</h1><p id="totals"></p></div>
+<div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg><input type="search" id="q" aria-label="Search records" placeholder="Search model, brand, ASIN or UPC"></div>
+</div>
+<div class="layout"><div class="results">
+<div class="filters">
+<select id="size" aria-label="Screen size"><option value="">All sizes</option><option value="0,24.99">Under 25″</option><option value="25,30">25–30″</option><option value="30.01,33">31–33″</option><option value="33.01,36">34–36″</option><option value="36.01,45">37–45″</option><option value="45.01,200">46″ and up</option></select>
+<select id="panel" aria-label="Panel"><option value="">All panels</option><option>IPS</option><option>VA</option><option>OLED</option><option>Mini-LED</option><option>TN</option></select>
+<select id="res" aria-label="Resolution"><option value="">Resolution</option><option>1920x1080</option><option>2560x1440</option><option>3440x1440</option><option>3840x2160</option><option>3840x1600</option><option>5120x1440</option><option>5120x2160</option></select>
+<select id="cost" aria-label="Maximum price"><option value="">Any price</option><option value="250">≤ $250</option><option value="350">≤ $350</option><option value="500">≤ $500</option><option value="750">≤ $750</option><option value="1000">≤ $1,000</option></select>
+<button id="more">+ Filters</button><button id="reset" class="plain">Reset</button>
+</div>
+<div class="filters" id="advanced" hidden>
+<select id="hz" aria-label="Minimum refresh"><option value="">Any refresh</option><option value="100">100+ Hz</option><option value="144">144+ Hz</option><option value="180">180+ Hz</option><option value="240">240+ Hz</option></select>
+<select id="kind" aria-label="Source"><option value="">All records</option><option>Curated</option><option>ENERGY STAR</option><option>MonitorPicks</option></select>
+<label><input type="checkbox" id="wide"> Ultrawide</label><label><input type="checkbox" id="lab"> Lab test</label><label><input type="checkbox" id="multi"> Multiple stores</label><label><input type="checkbox" id="priced"> Price seen</label>
+</div>
+<div class="list box">
+<div class="actions"><div class="toggle"><button id="tableView" class="on">List</button><button id="plotView">Price map</button></div>
+<span id="found"></span><select id="sort" aria-label="Sort"><option value="">Featured</option><option value="price">Price ↑</option><option value="score">Adjusted ★ ↓</option><option value="low">Wilson ↓</option><option value="s">Size ↓</option><option value="ppi">Density ↓</option><option value="h">Refresh ↓</option></select>
+</div><div id="table"></div><div id="pager"></div></div>
+<p class="caption">US dollars before tax and shipping. Select rows to inspect, or check up to four to compare. Illustrations show screen shape only.</p>
+</div><aside class="box" id="detail"></aside></div>
+</section>
+<section id="compare" hidden></section><section id="sources" hidden></section>
+<footer>Panel Atlas &nbsp; / &nbsp; US edition <a href="catalog.json" download>Download catalog ↓</a><a href="https://github.com/Kejjeh/monitor-intelligence/actions">Refresh log ↗</a></footer>
+</main>
+</body></html>

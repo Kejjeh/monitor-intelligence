@@ -1,0 +1,55 @@
+name: Refresh and publish Panel Atlas
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '21 11 * * *'
+
+concurrency:
+  group: panel-atlas
+  cancel-in-progress: false
+
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh public observations
+        if: github.event_name != 'push'
+        run: python3 -B refresh.py --refresh
+      - name: Check catalog and calculations
+        run: |
+          python3 -B -m unittest -v
+          node test_metrics.js
+          node --check site/app.js
+      - name: Preserve dated observations
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add feeds.json site/catalog.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update public monitor observations"
+            git push
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
