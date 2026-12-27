@@ -30,7 +30,7 @@ async function marketView(){
         data.stores[v]??={};
         const check=data.status[v]??={planned:0,pages:0,checked:source.date,accepted:0,complete:true};
         check.accepted++;
-        rows.push({...source,v,b:x.b,m:x.m,sku:source.url.split('/').at(-1),title:x.b+' '+x.m,
+        rows.push({...source,modelId:x.id,v,b:x.b,m:x.m,sku:source.url.split('/').at(-1),title:x.b+' '+x.m,
           past:(source.past||[]).map(([d,p])=>[d,p,source.rating_past?.find(z=>z[0]===d)?.[2]])});
       }
     }
@@ -61,7 +61,7 @@ async function marketView(){
  $('mresults').innerHTML=`<div class="box text"><h2>What the scan covers</h2><p>US retail category pages and USD brand storefronts. No nationwide census exists in this dataset. A SKU can be a color, bundle or regional variant. Counts overlap the explorer. Brand and code pairs only collapse identical reported identifiers and the Dell prefix.</p>
  ${labTable(['Source','Scan date UTC','Pages read','Category results','Accepted','With ratings'],stores.map(v=>{const s=data.status[v];return [e(v),e(s.checked),s.planned?s.pages+' / '+s.planned+(s.complete?'':' · partial'):'Individual',s.expected||'—',s.accepted,active.filter(x=>x.v===v&&x.n).length]}))}
  <p>Category totals can include unavailable items and accessories. Offers require a posted price and store availability signal. A US checkout, ZIP-specific stock, seller eligibility and exact variant remain unverified. Unchecked listings leave the active set. Archived records keep the last observation. Storefront data is limited to the first 250 products per brand.</p>
- <h3>Additional sources</h3><p>Amazon and Best Buy are dated observations in Explorer. Newegg and Micro Center have no active price feed. No automated access to these four retailers is counted here. Dell and CDW direct offers supplement the category scans. An unavailable feed is a coverage gap.</p>
+ <h3>Exact matches</h3><p>${Object.entries(db.audit).filter(([k])=>k!=='pooled').map(([k,v])=>Object.values(v).filter(id=>get(id)).length+' of '+Object.keys(v).length+' '+k).join(' · ')}. Excluded ${db.audit.pooled.length} cross-model rating distributions from model scores. Includes archived offers in the denominator. Retail rows use full seller part codes. Publication links require a curated URL or a matching brand and model in the path. Check the review before applying test results. Each store contributes one current category offer per model.</p><h3>Additional sources</h3><p>Amazon and Best Buy are dated observations in Explorer. Newegg and Micro Center have no active price feed. No automated access to these four retailers is counted here. Dell and CDW direct offers supplement the category scans. An unavailable feed is a coverage gap.</p>
  <p>Review links come from publication sitemaps. They can include legacy, regional, portable or adjacent products. Editorial links are leads. Only selected model matches enter Explorer.</p>
  <a href="market.json" download>Storefront data ↓</a> · <a href="catalog.json" download>Direct listings ↓</a> · <a href="publications.json" download>Download publication links ↓</a></div>`;return
  }
@@ -69,13 +69,13 @@ async function marketView(){
  const result=(pub?docs:rows).filter(x=>(!vendor||x.v===vendor)&&(pub||(($('ma').checked||marketActive(x))&&(!$('md').checked||!/portable|attachable/i.test(x.title))))&&marketSearch(pub?x.url:x.b+x.m+x.title+x.sku).includes(term));
  const key=$('ms').value;
  if(!pub)result.sort((a,b)=>key==='name'?a.b.localeCompare(b.b):key==='price'?a.price-b.price:key==='score'?(windowScore(b)-windowScore(a)):(b.n||0)-(a.n||0));
- function windowScore(x){return statsFn(x,prior)?.score||0}
+ function windowScore(x){return db.audit.pooled.includes(x.v+':'+x.sku)?0:statsFn(x,prior)?.score||0}
  const pageRows=result.slice(marketPage*30,marketPage*30+30);
  const pager=`<div class="pair pad"><b>${fmt(result.length)} matches</b><div><button data-mstep="-1" ${marketPage?'':'disabled'}>Previous</button> <button data-mstep="1" ${(marketPage+1)*30>=result.length?'disabled':''}>Next</button></div></div>`;
- $('mresults').innerHTML=pager+(pub?labTable(['Source','Review link · search titles by code'],pageRows.map(x=>[e(x.v),link(x.url,prettyUrl(x.url))])):labTable(['Store / code','Listing','Price','Buyer evidence','History'],pageRows.map(x=>{
- const t=statsFn(x,prior),history=x.past||[];
- return [`<b>${e(x.v)}</b><small>${e(x.m||'No code')}</small>`,link(x.url,x.title)+lookup(x)+`<small>SKU ${e(x.sku)} · ${e(x.date)}${marketActive(x)?'':' · historical'}</small>`,
- cash(x.price),t?`<b>${num(t.score)} adjusted</b><small>${num(x.mean)} displayed · ${fmt(x.n)} ratings</small>${t.low!=null?`<small>Wilson ${pct(t.low)} · 5→1 ★ ${x.counts.join('/')}</small>`:''}`:'—',
+ $('mresults').innerHTML=pager+(pub?labTable(['Source','Review link · search titles by code'],pageRows.map(x=>[e(x.v),link(x.url,prettyUrl(x.url))+resolutionLink(db.audit.reviews[x.url])])):labTable(['Store / code','Listing','Price','Buyer evidence','History'],pageRows.map(x=>{
+ const pooled=db.audit.pooled.includes(x.v+':'+x.sku),t=statsFn(x,prior),history=x.past||[];
+ return [`<b>${e(x.v)}</b><small>${e(x.m||'No code')}</small>`,link(x.url,x.title)+resolutionLink(x.modelId||db.audit.offers[x.v+':'+x.sku])+lookup(x)+`<small>SKU ${e(x.sku)} · ${e(x.date)}${marketActive(x)?'':' · historical'}</small>`,
+ cash(x.price),pooled?'Shared ratings excluded':t?`<b>${num(t.score)} adjusted</b><small>${num(x.mean)} displayed · ${fmt(x.n)} ratings</small>${t.low!=null?`<small>Wilson ${pct(t.low)} · 5→1 ★ ${x.counts.join('/')}</small>`:''}`:'—',
  history.length?`<details><summary>${history.length} checks</summary>${history.slice().reverse().map(([d,p,n])=>`<small>${e(d)} · ${cash(p)} · n=${n??'—'}</small>`).join('')}</details>`:'First check']
  })))+pager;
  }
@@ -97,6 +97,9 @@ async function marketView(){
  change(new URLSearchParams(location.search).get('section')||'Offers');
 }
 const statsFn=stats;
+function resolutionLink(id){
+ return get(id)?'<small><a href="?model='+encodeURIComponent(id)+'">Compare · '+names(get(id))+'</a></small>':'<small>'+e(id)+'</small>'
+}
 function lookup(a){
  const code=encodeURIComponent(a.m||a.sku);
  const query=encodeURIComponent((a.b||'')+' '+(a.m||a.sku));

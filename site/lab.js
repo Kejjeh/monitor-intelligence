@@ -10,7 +10,11 @@ function labTable(headers,rows){
 function labButton(a){return `<button class="plain" data-focus="${e(a.id)}">${names(a)}</button>`}
 function planRows(){
  const o=settings;
- return all.filter(a=>!a.reg&&a.price).map(a=>({...a,fit:fit(a,o),value:utility(a,o),net:a.price*(a.deal.v==='Amazon'?1-o.reward/100:1)})).filter(a=>a.net<=o.budget&&a.value!=null).sort((a,b)=>Number(!!a.fit.reason)-Number(!!b.fit.reason)||b.value-a.value||a.net-b.net)
+ return all.filter(a=>!a.reg&&a.price).map(a=>{
+   const cost=s=>Math.round(s.price*(s.v==='Amazon'?100-o.reward:100))/100;
+   const deal=a.sources.filter(current).sort((x,y)=>cost(x)-cost(y))[0];
+   return {...a,deal,fit:fit(a,o),value:utility(a,o),net:cost(deal)}
+ }).filter(a=>a.net<=o.budget&&a.value!=null).sort((a,b)=>Number(!!a.fit.reason)-Number(!!b.fit.reason)||b.value-a.value||a.net-b.net)
 }
 function planner(a){
  const o=settings;
@@ -53,7 +57,7 @@ function drawPlan(a){
  <div class="eyebrow">Highest preference score within limits</div><h2>${eligible.length?labButton(eligible[0]):'No candidate'}</h2>
  <p>${eligible.length?num(eligible[0].value,1)+' / 100 · '+cash(eligible[0].net)+' after modeled rewards':''}</p>
  <small>${eligible.length} provisional matches. Any model without an established blocker still needs verification. Settings stay in this tab.</small></div></div>
- ${deskPlan(a)}<h2>Shortlist · ${rows.length} priced models</h2><p class="caption">Green markers show the price and preference frontier. Known conflicts appear last. Click a model to inspect its fit.</p>${labTable(['Model','Net price','Preference / 100','Screen width','Signal check'],rows.map(x=>[labButton(x),cash(x.net),num(x.value,1)+(ranked.includes(x.id)?' <b class="positive">●</b>':''),num(x.fit.width,1)+'″',x.fit.status]))}`
+ ${deskPlan(a)}<h2>Shortlist · ${rows.length} priced models</h2><p class="caption">Green markers show the price and preference frontier. Known conflicts appear last. Click a model to inspect its fit.</p>${labTable(['Model','Net price','Preference / 100','Screen width','Signal check'],rows.map(x=>[labButton(x),cash(x.net)+'<small>'+e(x.deal.v)+'</small>',num(x.value,1)+(ranked.includes(x.id)?' <b class="positive">●</b>':''),num(x.fit.width,1)+'″',x.fit.status]))}`
 }
 function historyView(a){
  const signals=drops(all,today,'ppi',frontier);

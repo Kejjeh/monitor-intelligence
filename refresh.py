@@ -211,39 +211,7 @@ def update(models,state):
             state[key]={**old,'ok':False}
 
 
-def normalize(brand,model):
-    code=model.upper().strip()
-    if brand.lower()=='dell':
-        code=code.removeprefix('DELL-')
-    return brand.lower(),code
-
-def link_market(models,market):
-    for vendor,store in market['stores'].items():
-        if vendor not in ('Staples','Dell'):continue
-        groups={}
-        for x in store.values():
-            if not x.get('unchecked') and not x.get('missing'):
-                groups.setdefault(normalize(x['b'],x['m']),[]).append(x)
-        for m,a in models.items():
-            matches=groups.get(normalize(a['b'],a['m']),[])
-            if len(matches)!=1:continue
-            x=matches[0]
-            if not re.search(r'(?<![A-Z0-9])'+re.escape(a['m'])+r'(?![A-Z0-9-])',x['title'],re.I):continue
-            old=next((z for z in a['sources'] if z['v']==vendor),None)
-            if old and not old.get('failed') and old['date']>=x['date']:continue
-            s={k:x[k] for k in ('v','url','price','n','mean','counts','date') if k in x}
-            s.update(feed=vendor+' category',scope='Store listing · may include variants',
-                     past=[[d,p] for d,p,n in x.get('past',[])])
-            if old:a['sources'].remove(old)
-            a['sources'].append(s)
-            a['codes']=list(dict.fromkeys(a['codes']+[x['sku']]))
-    for a in models.values():
-        brand=a['b'].lower()
-        prefix='dell/alienware-' if brand=='alienware' else brand+'/'
-        target=prefix+a['m'].lower().replace(' ','-')
-        for u in market['reviews']:
-            if u.endswith('/'+target) and not any(t[2].rstrip('/')==u for t in a['links']):
-                a['links'].append(['Test','RTINGS',u])
+from resolve import link_market, normalize
 
 def build(models,state):
     extra=[]
@@ -262,10 +230,9 @@ def build(models,state):
         a['codes']=list(dict.fromkeys(a.get('codes',[])+[s['url'].split('variant=')[1] for s in a['sources'] if 'variant=' in s['url']]))
         a['related']=[r['id'] for r in extra if r.get('alias','').upper()==a['m'].upper()
                       and r['b'].upper()==a['b'].upper() and r['r']==a['r'] and abs(r['s']-a['s'])<0.6]
-    if Path('site/market.json').exists():
-        link_market(models,read('site/market.json'))
+    audit=link_market(models,read('site/market.json'),read('site/publications.json'),extra)
     assert set(research)<=models.keys()
-    return dict(status=status,models=list(models.values())+extra)
+    return dict(status=status,audit=audit,models=list(models.values())+extra)
 
 if __name__=='__main__':
     db=catalog()
