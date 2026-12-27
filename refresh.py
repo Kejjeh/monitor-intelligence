@@ -59,7 +59,48 @@ def catalog():
     for m,v,date,price,counts,url,*end in e['other']:
         models[m]['sources'].append(dict(v=v,url=url,date=date,price=price,counts=counts,scope='Store review counts',end=end[0] if end else None))
     assert (set(e['links'])|set(e['written'])|set(e['notes']))<=models.keys()
+    snapshot=read('amazon.json')
+    apply_amazon(models,snapshot)
     return models
+
+def apply_amazon(models,snapshot):
+    """Keep dated prices without adding the same Amazon voters twice."""
+    seen=set()
+    for row in snapshot['rows']:
+        key=row['id']
+        asin=row['asin']
+        date=snapshot['date']
+        if key in seen:
+            raise ValueError('Duplicate observation '+key)
+        seen.add(key)
+        if 'model' in row:
+            if key in models:
+                raise ValueError('Duplicate model '+key)
+            models[key]=dict(row['model'],id=key,asin=asin,sources=[])
+        a=models[key]
+        if a['asin']!=asin:
+            raise ValueError('ASIN mismatch '+key)
+        if 'buyBox' in row:
+            box=row['buyBox']
+            a['benchmark']=[date,box['mean90'],box['low']]
+            if box['days']<90:
+                a['note']+=f" Keepa window covers only {box['days']} days."
+        old=next((s for s in a['sources'] if s['v']=='Amazon' and not s.get('subset') and not s.get('written')),None)
+        x={k:row[k] for k in ('mean','n','price','pct')}
+        x.update(v='Amazon',date=date,url='https://www.amazon.com/dp/'+asin,
+                 scope=row['seller']+' · New featured offer · Listing ratings may pool variants')
+        if old:
+            if date<=old['date']:
+                raise ValueError('Non-increasing date '+key)
+            x['past']=list(old.get('past',[]))
+            if old.get('price'):
+                x['past'].append([old['date'],old['price']])
+            old.update(x)
+        else:
+            a['sources'].append(x)
+    for key,details in snapshot.get('annotations',{}).items():
+        models[key]['links'].extend(details['links'])
+        models[key]['note']=details['note']
 
 def registry(records):
     out=[]
@@ -226,7 +267,10 @@ def build(models,state):
                 models[m]['sources'].append(dict(**x,feed=key,failed=not feed['ok'],date=feed['date']))
     research=read('research.json')
     for m,a in models.items():
-        a.update(research.get(m,{}))
+        for field,value in research.get(m,{}).items():
+            if field=='benchmark' and a.get(field) and a[field][0]>=value[0]:
+                continue
+            a[field]=value
         a['codes']=list(dict.fromkeys(a.get('codes',[])+[s['url'].split('variant=')[1] for s in a['sources'] if 'variant=' in s['url']]))
         a['related']=[r['id'] for r in extra if r.get('alias','').upper()==a['m'].upper()
                       and r['b'].upper()==a['b'].upper() and r['r']==a['r'] and abs(r['s']-a['s'])<0.6]

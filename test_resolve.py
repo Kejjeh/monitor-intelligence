@@ -36,3 +36,20 @@ class Matching(unittest.TestCase):
         self.assertEqual(len(audit['pooled']),2)
         for model in db.values():
             self.assertNotIn('mean',model['sources'][0])
+
+    def test_amazon_snapshot(self):
+        from refresh import apply_amazon, catalog
+        db=catalog()
+        for row in read('amazon.json')['rows']:
+            a=db[row['id']]
+            offers=[s for s in a['sources'] if s['v']=='Amazon' and s.get('price')]
+            self.assertEqual(len(offers),1)
+            self.assertTrue(offers[0]['url'].endswith(row['asin']))
+        x=dict(id='x',asin='B012345678',price=100,mean=4,n=1,pct=[0,100,0,0,0],seller='Store')
+        models={'x':dict(asin=x['asin'],sources=[])}
+        apply_amazon(models,dict(date='2026-12-02',rows=[x]))
+        for date,row in [('2026-12-01',x),('2026-12-03',dict(x,asin='B111111111'))]:
+            with self.assertRaises(ValueError):
+                apply_amazon(models,dict(date=date,rows=[row]))
+        apply_amazon(models,dict(date='2026-12-03',rows=[dict(x,price=95)]))
+        self.assertEqual(models['x']['sources'][0]['past'],[['2026-12-02',100]])

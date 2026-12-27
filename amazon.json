@@ -1,0 +1,400 @@
+{
+  "date": "2026-12-27",
+  "rows": [
+    {
+      "id": "CU34G4H",
+      "asin": "B0GN5KBW87",
+      "price": 199.99,
+      "mean": 4.5,
+      "n": 92,
+      "pct": [
+        78,
+        12,
+        4,
+        2,
+        4
+      ],
+      "seller": "Amazon.com",
+      "buyBox": {
+        "mean90": 216.39,
+        "low": 199.99,
+        "days": 312
+      }
+    },
+    {
+      "id": "S3225QS",
+      "asin": "B0F1GD9YFN",
+      "price": 324.62,
+      "mean": 4.4,
+      "n": 690,
+      "pct": [
+        72,
+        12,
+        6,
+        3,
+        7
+      ],
+      "seller": "Amazon.com",
+      "buyBox": {
+        "mean90": 328.3,
+        "low": 249.99,
+        "days": 638
+      }
+    },
+    {
+      "id": "40C1U",
+      "asin": "B0D7Q8N64F",
+      "price": 534.99,
+      "mean": 4,
+      "n": 484,
+      "pct": [
+        61,
+        13,
+        7,
+        6,
+        13
+      ],
+      "seller": "INNOCN",
+      "buyBox": {
+        "mean90": 710.73,
+        "low": 499.99,
+        "days": 603
+      }
+    },
+    {
+      "id": "LS32H710EANXZA",
+      "asin": "B0H85TLJML",
+      "price": 199.99,
+      "mean": 4.4,
+      "n": 195,
+      "pct": [
+        75,
+        10,
+        4,
+        2,
+        9
+      ],
+      "seller": "Amazon.com",
+      "model": {
+        "b": "Samsung",
+        "m": "LS32H710EANXZA",
+        "s": 31.5,
+        "r": "3840x2160",
+        "h": 60,
+        "p": "IPS",
+        "upc": "198957295034",
+        "links": [
+          [
+            "Reference",
+            "Manufacturer",
+            "https://www.samsung.com/ca/monitors/high-resolution/viewfinity-s7-s71h-32-inch-4k-uhd-ips-ls32h710eanxza/"
+          ]
+        ],
+        "note": "S71H. Amazon reviews include 27 and 32 inch versions."
+      },
+      "buyBox": {
+        "mean90": 243.17,
+        "low": 199.99,
+        "days": 153
+      }
+    },
+    {
+      "id": "U325B-U160F320T",
+      "asin": "B0HS33YQY5",
+      "price": 279.97,
+      "mean": 4.2,
+      "n": 3,
+      "pct": [
+        63,
+        0,
+        37,
+        0,
+        0
+      ],
+      "seller": "Amazon.com",
+      "model": {
+        "b": "Sceptre",
+        "m": "U325B-U160F320T",
+        "s": 31.5,
+        "r": "3840x2160",
+        "h": 160,
+        "p": "IPS",
+        "upc": "792343331490",
+        "links": [
+          [
+            "Reference",
+            "Manufacturer",
+            "https://www.sceptre.com/Monitors/IPS-Series/U325B-U160F320T-product1582category12category99.html"
+          ]
+        ],
+        "note": "320 Hz requires 1080p. Very small buyer sample.",
+        "ports": {
+          "DP": 160,
+          "HDMI": 160
+        }
+      },
+      "buyBox": {
+        "mean90": 279.97,
+        "low": 279.97,
+        "days": 35
+      }
+    },
+    {
+      "id": "C415B-UUS360",
+      "asin": "B0H3MGH1Z8",
+      "price": 479.97,
+      "mean": 4.3,
+      "n": 42,
+      "pct": [
+        71,
+        10,
+        6,
+        3,
+        10
+      ],
+      "seller": "Amazon.com",
+      "model": {
+        "b": "Sceptre",
+        "m": "C415B-UUS360",
+        "s": 39.7,
+        "r": "5120x2160",
+        "h": 180,
+        "p": "VA",
+        "upc": "792343344087",
+        "links": [
+          [
+            "Reference",
+            "Manufacturer",
+            "https://www.sceptre.com/Monitors/UltraWide/C415B-UUS360-39-7-Curved-5K2K-1000R-Dual-Mode-Gaming-Monitor-product1571category12category95.html?order=desc&sort=p.size"
+          ],
+          [
+            "Video",
+            "C415B overview",
+            "https://www.youtube.com/watch?v=ZFVCpk2wNqc"
+          ]
+        ],
+        "note": "1000R. DP 2.0. 360 Hz requires 2560×1080. Verify compressed timings through switches.",
+        "ports": {
+          "DP": 180,
+          "HDMI": 180
+        }
+      },
+      "buyBox": {
+        "mean90": 473.16,
+        "low": 399.97,
+        "days": 203
+      }
+    },
+    {
+      "id": "RD280UG",
+      "asin": "B0G38RCQKN",
+      "price": 699.99,
+      "mean": 4.7,
+      "n": 30,
+      "pct": [
+        81,
+        11,
+        8,
+        0,
+        0
+      ],
+      "seller": "BenQ INFTY Lab",
+      "model": {
+        "b": "BenQ",
+        "m": "RD280UG",
+        "s": 28.2,
+        "r": "3840x2560",
+        "h": 120,
+        "p": "IPS",
+        "upc": "840046052690",
+        "links": [
+          [
+            "Reference",
+            "Manufacturer",
+            "https://www.benq.com/en-us/monitor/programming/rd280ug/spec.html"
+          ],
+          [
+            "Test",
+            "PRAD",
+            "https://www.prad.de/testberichte/benq-rd280ug-im-test-lohnt-sich-das-32-format/"
+          ],
+          [
+            "Reference",
+            "BenQ timing table",
+            "https://esupportdownload.benq.com/esupport/WORK%20%26%20ENTERTAINMENT%20DISPLAY/UserManual/RD280UG/RD280UG_RF_EN_251210095854.pdf"
+          ]
+        ],
+        "note": "3:2. Native 120 Hz in the timing table. Check DSC on the full path.",
+        "ports": {
+          "DP": 120,
+          "HDMI": 120
+        }
+      },
+      "buyBox": {
+        "mean90": 699.74,
+        "low": 672.28,
+        "days": 340
+      }
+    },
+    {
+      "id": "US-viewsonic-VX4381U-4K",
+      "asin": "B0H337VCP4",
+      "price": 569.93,
+      "mean": 3.6,
+      "n": 20,
+      "pct": [
+        57,
+        13,
+        0,
+        0,
+        30
+      ],
+      "seller": "Amazon.com",
+      "model": {
+        "b": "ViewSonic",
+        "m": "VX4381U-4K",
+        "s": 42.5,
+        "r": "3840x2160",
+        "h": 60,
+        "p": "VA",
+        "upc": "766907039924",
+        "links": [
+          [
+            "Reference",
+            "Manufacturer",
+            "https://www.viewsonic.com/us/products/monitors/ditch-the-dock-monitors/vx4381u-4k.html"
+          ]
+        ],
+        "note": "VS18552. 42.5 inches viewable."
+      },
+      "buyBox": {
+        "mean90": 568.3,
+        "low": 479.99,
+        "days": 201
+      }
+    },
+    {
+      "id": "US-deco-gear-DGPRO40",
+      "asin": "B0FYRQZTRM",
+      "price": 674.49,
+      "mean": 3.4,
+      "n": 11,
+      "pct": [
+        45,
+        18,
+        0,
+        11,
+        26
+      ],
+      "seller": "Deco Brands USA",
+      "model": {
+        "b": "Deco Gear",
+        "m": "DGPRO40",
+        "s": 40,
+        "r": "5120x2160",
+        "h": 120,
+        "p": "IPS",
+        "upc": "196641190115",
+        "links": [
+          [
+            "Reference",
+            "Manufacturer",
+            "https://www.decogear.com/products/deco-gear-40-curved-5k2k-ips-monitor"
+          ]
+        ],
+        "note": "Amazon model name DGPRO40, number PRO40. Separate from DGPR40KCOE."
+      },
+      "buyBox": {
+        "mean90": 695.58,
+        "low": 529.99,
+        "days": 373
+      }
+    },
+    {
+      "id": "LS27HG802EFXZA",
+      "asin": "B0GWFXV9KD",
+      "price": 499.99,
+      "mean": 3.7,
+      "n": 46,
+      "pct": [
+        50,
+        11,
+        15,
+        14,
+        10
+      ],
+      "seller": "Amazon.com",
+      "model": {
+        "b": "Samsung",
+        "m": "LS27HG802EFXZA",
+        "s": 27,
+        "r": "5120x2880",
+        "h": 180,
+        "p": "IPS",
+        "upc": "198957282294",
+        "links": [
+          [
+            "Reference",
+            "Manufacturer",
+            "https://www.samsung.com/ca/business/monitors/gaming/odyssey-g8-g80hf-27-inch-dual-mode-5k-180hz-qhd-360hz-ls27hg802efxza/"
+          ]
+        ],
+        "note": "G80HF. 360 Hz requires QHD."
+      },
+      "buyBox": {
+        "mean90": 614.21,
+        "low": 499.99,
+        "days": 230
+      }
+    },
+    {
+      "id": "US-asus-PA27JCV",
+      "asin": "B0D6C6F2L8",
+      "price": 699,
+      "mean": 3.6,
+      "n": 278,
+      "pct": [
+        56,
+        8,
+        6,
+        6,
+        24
+      ],
+      "seller": "Amazon.com",
+      "model": {
+        "b": "Asus",
+        "m": "PA27JCV",
+        "s": 27,
+        "r": "5120x2880",
+        "h": 60,
+        "p": "IPS",
+        "upc": "197105628984",
+        "links": [
+          [
+            "Reference",
+            "Manufacturer",
+            "https://www.asus.com/us/displays-desktops/monitors/proart/proart-display-5k-pa27jcv/techspec/"
+          ]
+        ],
+        "note": "Reviews include multiple screen sizes."
+      },
+      "buyBox": {
+        "mean90": 669.88,
+        "low": 529,
+        "days": 778
+      }
+    }
+  ],
+  "annotations": {
+    "U32G4ZMN": {
+      "links": [
+        [
+          "Reference",
+          "AOC timing table",
+          "https://www.aoc.com/api/asset/pi42057"
+        ]
+      ],
+      "note": "DP 1.4 at UHD 120 Hz and above, and HDMI 2.1 at UHD 240 Hz, require DSC per AOC."
+    }
+  }
+}
