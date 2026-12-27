@@ -383,6 +383,47 @@
         "low": 529,
         "days": 778
       }
+    },
+    {
+      "id": "VG3820C",
+      "asin": "B0FP1FQL1D",
+      "price": 659.99,
+      "mean": 4.2,
+      "n": 19,
+      "pct": [
+        63,
+        20,
+        5,
+        0,
+        12
+      ],
+      "seller": "Amazon.com",
+      "model": {
+        "b": "ViewSonic",
+        "m": "VG3820C",
+        "s": 37.5,
+        "r": "3840x1600",
+        "h": 75,
+        "p": "IPS",
+        "upc": "766907032147",
+        "links": [
+          [
+            "Reference",
+            "ViewSonic",
+            "https://www.viewsonic.com/us/products/monitors/ultrawide/38-wqhd-21-9-ips-curved-monitor-with-96w-usb-c-vg3820c.html"
+          ]
+        ],
+        "note": "VS20395. Amazon lists 120 Hz. Manufacturer specifies 75 Hz maximum across inputs. The historical featured low was below the Amazon-direct low of $648.03.",
+        "ports": {
+          "DP": 75,
+          "HDMI": 75
+        }
+      },
+      "buyBox": {
+        "mean90": 660.47,
+        "low": 365.34,
+        "days": 294
+      }
     }
   ],
   "annotations": {
