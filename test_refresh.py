@@ -9,6 +9,24 @@ class ImportTests(unittest.TestCase):
         validate(out)
         self.assertEqual(out,read('site/catalog.json'))
 
+    def test_research(self):
+        db=read('site/catalog.json')['models']
+        by_id={a['id']:a for a in db}
+        for a in db:
+            for rid in a.get('related',[]):
+                candidate=by_id[rid]
+                self.assertEqual(candidate['alias'].upper(),a['m'].upper())
+                self.assertEqual(candidate['r'],a['r'])
+            if 'benchmark' in a:
+                date,avg,low=a['benchmark']
+                self.assertIn('asin',a)
+                self.assertTrue(0<low<=avg)
+            for label,value,unit,link in a.get('measure',[]):
+                self.assertTrue(label and unit and value>0 and link.startswith('https://'))
+        self.assertEqual(by_id['CU34G4H']['ports']['HDMI'],100)
+        self.assertFalse(by_id['CU34G4H'].get('measure'))
+        self.assertEqual(by_id['AMZG49C7U']['benchmark'][2],499.99)
+
     def test_price(self):
         for x in (0, -1, 'NaN', 2.50, 170000):
             self.assertRaises(ValueError,usd,x)
