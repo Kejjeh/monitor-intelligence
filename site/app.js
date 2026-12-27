@@ -49,6 +49,7 @@ function matches(a){
 }
 function saveState(){
   const p=new URLSearchParams();
+  if(view==='market'&&new URLSearchParams(location.search).has('term'))p.set('term',new URLSearchParams(location.search).get('term'));
   if(view==='market')p.set('section',new URLSearchParams(location.search).get('section')||'Offers');
   for(const k of keys)if(read(k))p.set(k,read(k));
   if(selected)p.set('model',selected.id);
@@ -121,7 +122,7 @@ function offers(a){
     ${link(a.url,'Source record')}`:offers.length?offers.map(s=>`<div class="line"><div class="pair"><b>${link(s.url,s.v)}</b><b class="amount">${cash(s.price)}</b></div><small>${tag(s)} · ${s.date}${s.availability?` · ${e(s.availability)}`:""}${s.v==='Amazon'?' · '+e(a.asin):''}</small>
     ${s.past?.length?`<details><summary class="sub">${s.past.length} earlier price checks</summary>${s.past.slice().reverse().map(([d,p])=>`<small>${d} · ${cash(p)}</small>`).join('')}</details>`:''}</div>`).join(''):'<p>No linked offers yet.</p>')+
     (a.asin?`<p class="line">${link('https://keepa.com/product/1-'+a.asin,'Amazon price history on Keepa')}</p>`:'')+
-    `<small>Check stock, seller, variant and final price at the store.</small>`;
+    `<small>Check stock, seller, variant and final price at the store.</small>`+lookup(a);
 }
 function ratings(a){
   return (a.parts?`<div class="pair"><h3>Adjusted rating</h3><b>${num(a.score)} / 5</b></div>

@@ -65,12 +65,13 @@ class ImportTests(unittest.TestCase):
 
     @patch('refresh.FEEDS',['Demo'])
     def test_history(self):
-        state={'Demo':dict(date='2020-01-01',rows={'a':dict(price=100)})}
-        with patch('refresh.fetch',side_effect=lambda k,m:{'a':dict(price=105)}):
+        state={'Demo':dict(date='2020-01-01',rows={'a':dict(price=100,n=24,mean=4.5)})}
+        with patch('refresh.fetch',side_effect=lambda k,m:{'a':dict(price=105,n=26,mean=4.4)}):
             update({},state)
             update({},state)
         with patch('refresh.fetch',return_value={}), patch("builtins.print"):
             update({},state)
+        self.assertEqual(state['Demo']['rows']['a']['rating_past'],[['2020-01-01',4.5,24]])
         self.assertFalse(state['Demo']['ok'])
         self.assertEqual(state['Demo']['date'],TODAY)
         self.assertEqual(state['Demo']['rows']['a']['past'],[['2020-01-01',100]])

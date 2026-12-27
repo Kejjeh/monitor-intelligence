@@ -1,5 +1,8 @@
 'use strict';
 const discussions=[
+ ['1ygn4mc','Development versus shooters','A developer liked the space of 49 plus 34 inches for code and terminals but preferred a narrower field for shooters. Keeping a smaller display connected is one way to split those jobs.','Monitors'],
+ ['1wlwyrd','OLED and desktop text','One AW3426DW owner reported clean text. Other participants described discomfort with OLED screens. Test a full work session at normal font size before drawing conclusions from gaming footage.','OLED_Gaming'],
+ ['1vuw694','Gaming at 32:9','Reports range from excellent immersion to preferring a narrower viewport. Check specific games for HUD positioning and a fallback resolution.'],
  ['1w0nv42','Two 34-inch displays','One owner centers the primary 3440 × 1440 and uses the angled second panel for appointments and reference material. Try keeping the webcam on the main display.'],
  ['1lk9pdo','Moving from 34 to 49 inches','Some developers appreciated more width for adjacent windows. Others missed the extra height on 38-inch screens. Compare lines of code visible at comfortable scaling.'],
  ['17k5pqh','Presenting a 49-inch desktop','Participants reported unreadable full-desktop shares. Resize an app to a 16:9 zone and share its window. FancyZones handles positioning.'],
@@ -18,7 +21,20 @@ async function marketView(){
    try{
     const [data,pubs]=await Promise.all(['market','publications'].map(async x=>(await fetch(x+'.json')).json()));
     const docs=[...data.reviews.map(url=>({url,v:'RTINGS'})),...Object.entries(pubs).flatMap(([v,d])=>d.urls.map(url=>({url,v})))];
-    marketData={data,docs,rows:Object.values(data.stores).flatMap(s=>Object.values(s))};
+    const rows=Object.values(data.stores).flatMap(s=>Object.values(s));
+    for(const x of all){
+      for(const source of x.sources){
+        if(!source.feed||!['Dell','CDW'].includes(source.v)||source.feed.endsWith('category')||!current(source))continue;
+        if(rows.some(r=>r.v===source.v&&marketActive(r)&&marketKey(r)===marketKey(x)))continue;
+        const v=source.v+' direct';
+        data.stores[v]??={};
+        const check=data.status[v]??={planned:0,pages:0,checked:source.date,accepted:0,complete:true};
+        check.accepted++;
+        rows.push({...source,v,b:x.b,m:x.m,sku:source.url.split('/').at(-1),title:x.b+' '+x.m,
+          past:(source.past||[]).map(([d,p])=>[d,p,source.rating_past?.find(z=>z[0]===d)?.[2]])});
+      }
+    }
+    marketData={data,docs,rows};
    }catch{$('market').innerHTML='<p class="empty">Index unavailable. Please reload.</p>';return}
  }
  const {data,docs,rows}=marketData;
@@ -39,15 +55,15 @@ async function marketView(){
  $('marketFilter').hidden=!['Offers','Publications'].includes(section);
  for(const k of ['desktopOnly','archive','ms'])$(k).hidden=pub;
  if(section==='Reddit'){
- $('mresults').innerHTML=`<p class="note">Editorial sample · r/ultrawidemasterrace · December 2026. Anecdotes guide hands-on checks. No votes or comments enter the buyer scores.</p><div class="columns">${discussions.map(([id,t,n])=>`<div class="box text"><h3>${link('https://www.reddit.com/r/ultrawidemasterrace/comments/'+id,t)}</h3><p>${e(n)}</p></div>`).join('')}</div>`;return
+ $('mresults').innerHTML=`<p class="note">Editorial sample · r/ultrawidemasterrace, r/Monitors and r/OLED_Gaming · December 2026. Anecdotes guide hands-on checks. No votes or comments enter the buyer scores.</p><div class="columns">${discussions.map(([id,t,n,sub='ultrawidemasterrace'])=>`<div class="box text"><h3>${link('https://www.reddit.com/r/'+sub+'/comments/'+id,t)}</h3><p>${e(n)}</p></div>`).join('')}</div>`;return
  }
  if(section==='Coverage'){
  $('mresults').innerHTML=`<div class="box text"><h2>What the scan covers</h2><p>US retail category pages and USD brand storefronts. No nationwide census exists in this dataset. A SKU can be a color, bundle or regional variant. Counts overlap the explorer. Brand and code pairs only collapse identical reported identifiers and the Dell prefix.</p>
- ${labTable(['Source','Scan date UTC','Pages read','Category results','Accepted','With ratings'],stores.map(v=>{const s=data.status[v];return [e(v),e(s.checked),s.pages+' / '+s.planned+(s.complete?'':' · partial'),s.expected||'—',s.accepted,active.filter(x=>x.v===v&&x.n).length]}))}
+ ${labTable(['Source','Scan date UTC','Pages read','Category results','Accepted','With ratings'],stores.map(v=>{const s=data.status[v];return [e(v),e(s.checked),s.planned?s.pages+' / '+s.planned+(s.complete?'':' · partial'):'Individual',s.expected||'—',s.accepted,active.filter(x=>x.v===v&&x.n).length]}))}
  <p>Category totals can include unavailable items and accessories. Offers require a posted price and store availability signal. A US checkout, ZIP-specific stock, seller eligibility and exact variant remain unverified. Unchecked listings leave the active set. Archived records keep the last observation. Storefront data is limited to the first 250 products per brand.</p>
- <h3>Additional sources</h3><p>Amazon and Best Buy are dated observations in Explorer. Newegg and Micro Center have no active price feed. No automated access to these four retailers is counted here. CDW prices remain in Explorer. An unavailable feed is a coverage gap.</p>
+ <h3>Additional sources</h3><p>Amazon and Best Buy are dated observations in Explorer. Newegg and Micro Center have no active price feed. No automated access to these four retailers is counted here. Dell and CDW direct offers supplement the category scans. An unavailable feed is a coverage gap.</p>
  <p>Review links come from publication sitemaps. They can include legacy, regional, portable or adjacent products. Editorial links are leads. Only selected model matches enter Explorer.</p>
- <a href="market.json" download>Download retail data ↓</a> · <a href="publications.json" download>Download publication links ↓</a></div>`;return
+ <a href="market.json" download>Storefront data ↓</a> · <a href="catalog.json" download>Direct listings ↓</a> · <a href="publications.json" download>Download publication links ↓</a></div>`;return
  }
  const term=marketSearch($('mq').value),vendor=$('mv').value;
  const result=(pub?docs:rows).filter(x=>(!vendor||x.v===vendor)&&(pub||(($('ma').checked||marketActive(x))&&(!$('md').checked||!/portable|attachable/i.test(x.title))))&&marketSearch(pub?x.url:x.b+x.m+x.title+x.sku).includes(term));
@@ -58,7 +74,7 @@ async function marketView(){
  const pager=`<div class="pair pad"><b>${fmt(result.length)} matches</b><div><button data-mstep="-1" ${marketPage?'':'disabled'}>Previous</button> <button data-mstep="1" ${(marketPage+1)*30>=result.length?'disabled':''}>Next</button></div></div>`;
  $('mresults').innerHTML=pager+(pub?labTable(['Source','Review link · search titles by code'],pageRows.map(x=>[e(x.v),link(x.url,prettyUrl(x.url))])):labTable(['Store / code','Listing','Price','Buyer evidence','History'],pageRows.map(x=>{
  const t=statsFn(x,prior),history=x.past||[];
- return [`<b>${e(x.v)}</b><small>${e(x.m||'No code')}</small>`,link(x.url,x.title)+`<small>SKU ${e(x.sku)} · ${e(x.date)}${marketActive(x)?'':' · historical'}</small>`,
+ return [`<b>${e(x.v)}</b><small>${e(x.m||'No code')}</small>`,link(x.url,x.title)+lookup(x)+`<small>SKU ${e(x.sku)} · ${e(x.date)}${marketActive(x)?'':' · historical'}</small>`,
  cash(x.price),t?`<b>${num(t.score)} adjusted</b><small>${num(x.mean)} displayed · ${fmt(x.n)} ratings</small>${t.low!=null?`<small>Wilson ${pct(t.low)} · 5→1 ★ ${x.counts.join('/')}</small>`:''}`:'—',
  history.length?`<details><summary>${history.length} checks</summary>${history.slice().reverse().map(([d,p,n])=>`<small>${e(d)} · ${cash(p)} · n=${n??'—'}</small>`).join('')}</details>`:'First check']
  })))+pager;
@@ -68,11 +84,23 @@ async function marketView(){
  p.set('section',section);history.replaceState(null,'',location.pathname+'?'+p);
  const vendors=section==='Publications'?[...new Set(docs.map(x=>x.v))]:stores;
  $('mv').innerHTML='<option value="">All sources</option>'+vendors.map(v=>'<option>'+e(v)+'</option>').join('');
- $('mq').value='';marketPage=0;draw();
+ $('mq').value=p.get('term')||'';marketPage=0;draw();
  }
  $('mtabs').onclick=ev=>{if(ev.target.dataset.market)change(ev.target.dataset.market)};
- $('marketFilter').oninput=()=>{marketPage=0;draw()};
+ $('marketFilter').oninput=()=>{
+  const p=new URLSearchParams(location.search);
+  if($('mq').value)p.set('term',$('mq').value);else p.delete('term');
+  history.replaceState(null,'',location.pathname+'?'+p);
+  marketPage=0;draw()
+ };
  $('mresults').onclick=ev=>{if(ev.target.dataset.mstep){marketPage+=Number(ev.target.dataset.mstep);draw();$('mtabs').scrollIntoView()}};
  change(new URLSearchParams(location.search).get('section')||'Offers');
 }
 const statsFn=stats;
+function lookup(a){
+ const code=encodeURIComponent(a.m||a.sku);
+ const query=encodeURIComponent((a.b||'')+' '+(a.m||a.sku));
+ return '<details class="line"><summary style="cursor:pointer">Search other sources</summary><small>Confirm the exact revision, condition and seller.</small>'+
+ [['?view=market&section=Offers&term=','Market offers'],['?view=market&section=Publications&term=','Technical reviews']].map(([p,t])=>'<a href="'+p+code+'">'+t+'</a>').join(' · ')+'<br>'+
+ [['https://www.amazon.com/s?k=','Amazon'],['https://www.bestbuy.com/site/searchpage.jsp?st=','Best Buy'],['https://www.newegg.com/p/pl?d=','Newegg'],['https://www.microcenter.com/search/search_results.aspx?Ntt=','Micro Center']].map(([p,t])=>link(p+query,t)).join(' · ')+'</details>'
+}

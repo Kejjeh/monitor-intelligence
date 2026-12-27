@@ -193,6 +193,11 @@ def update(models,state):
                     if prior.get('price') and old['date']!=TODAY:
                         past=past+[[old['date'],prior['price']]]
                     x['past']=past
+                    if prior.get('n'):
+                        trail=prior.get('rating_past',[])
+                        if old['date']!=TODAY:
+                            trail=trail+[[old['date'],prior['mean'],prior['n']]]
+                        x['rating_past']=trail
                 for m,prior in old.get('rows',{}).items():
                     if m not in rows:
                         past=list(prior.get('past',[]))
