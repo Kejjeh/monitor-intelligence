@@ -7,12 +7,12 @@
 <title>Panel Atlas · Monitor explorer</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<script defer src="metrics.js"></script><script defer src="app.js"></script>
+<script defer src="metrics.js"></script><script defer src="research.js"></script><script defer src="lab.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <header><div class="wrap bar">
 <a href="./" class="brand"><img alt="" src="mark.svg" width="33" height="33">Panel Atlas</a>
-<nav><button data-page="explore">Explorer</button><button data-page="compare">Compare <b id="count">0</b></button><button data-page="sources">Sources & method</button></nav>
+<nav><button data-page="explore">Explorer</button><button data-page="compare">Compare <b id="count">0</b></button><button data-page="lab">Research lab</button><button data-page="sources">Sources & method</button></nav>
 <a class="git" href="https://github.com/Kejjeh/monitor-intelligence">GitHub ↗</a>
 </div></header>
 <main class="wrap">
@@ -32,7 +32,7 @@
 <div class="filters" id="advanced" hidden>
 <select id="hz" aria-label="Minimum refresh"><option value="">Any refresh</option><option value="100">100+ Hz</option><option value="144">144+ Hz</option><option value="180">180+ Hz</option><option value="240">240+ Hz</option></select>
 <select id="kind" aria-label="Source"><option value="">All records</option><option>Curated</option><option>ENERGY STAR</option><option>MonitorPicks</option></select>
-<label><input type="checkbox" id="wide"> Ultrawide</label><label><input type="checkbox" id="lab"> Lab test</label><label><input type="checkbox" id="multi"> Multiple stores</label><label><input type="checkbox" id="priced"> Price seen</label>
+<label><input type="checkbox" id="wide"> Ultrawide</label><label><input type="checkbox" id="labtest"> Lab test</label><label><input type="checkbox" id="multi"> Multiple stores</label><label><input type="checkbox" id="priced"> Price seen</label>
 </div>
 <div class="list box">
 <div class="actions"><div class="toggle"><button id="tableView" class="on">List</button><button id="plotView">Price map</button></div>
@@ -41,7 +41,7 @@
 <p class="caption">US dollars before tax and shipping. Select rows to inspect, or check up to four to compare. Illustrations show screen shape only.</p>
 </div><aside class="box" id="detail"></aside></div>
 </section>
-<section id="compare" hidden></section><section id="sources" hidden></section>
+<section id="lab" hidden></section><section id="compare" hidden></section><section id="sources" hidden></section>
 <footer>Panel Atlas &nbsp; / &nbsp; US edition <a href="catalog.json" download>Download catalog ↓</a><a href="https://github.com/Kejjeh/monitor-intelligence/actions">Refresh log ↗</a></footer>
 </main>
 </body></html>

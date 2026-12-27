@@ -1,0 +1,329 @@
+{
+  "CU34G4H": {
+    "issues": [
+      [
+        "No input",
+        1,
+        "One report covering two units"
+      ],
+      [
+        "Delivery",
+        1,
+        "Shipping issue"
+      ],
+      [
+        "Signal instability",
+        2,
+        "One USB-C adapter case and one cross-system DP complaint"
+      ]
+    ],
+    "sample": 63,
+    "ports": {
+      "DP": 200,
+      "HDMI": 100
+    },
+    "benchmark": [
+      "2026-12-23",
+      216.85,
+      199.99
+    ]
+  },
+  "AMZG49C7U": {
+    "issues": [
+      [
+        "Signal",
+        2,
+        "Cause unknown"
+      ],
+      [
+        "Comfort",
+        1,
+        "Return"
+      ],
+      [
+        "Unspecified",
+        1,
+        "Unclear complaint"
+      ]
+    ],
+    "ports": {
+      "DP": 120
+    }
+  },
+  "S3225QS": {
+    "codes": [
+      "210-BRMT",
+      "6619489"
+    ],
+    "benchmark": [
+      "2026-12-22",
+      328.51,
+      249.99
+    ]
+  },
+  "S2725QC": {
+    "codes": [
+      "6619486"
+    ],
+    "benchmark": [
+      "2026-12-22",
+      327.41,
+      249.99
+    ]
+  },
+  "AW3425DW": {
+    "codes": [
+      "210-BRRK",
+      "6619488"
+    ]
+  },
+  "AW3425DWM": {
+    "codes": [
+      "210-BPKX"
+    ],
+    "benchmark": [
+      "2026-12-23",
+      374.8,
+      269.99
+    ]
+  },
+  "S3225QC": {
+    "codes": [
+      "210-BRVV"
+    ],
+    "ports": {
+      "DP": 0
+    },
+    "measure": [
+      [
+        "SDR peak",
+        243,
+        "nits",
+        "https://www.tomshardware.com/monitors/gaming-monitors/dell-s3225qc-32-inch-4k-qd-oled-monitor-review/3"
+      ],
+      [
+        "HDR 25% window",
+        428.5,
+        "nits",
+        "https://www.tomshardware.com/monitors/gaming-monitors/dell-s3225qc-32-inch-4k-qd-oled-monitor-review/5"
+      ]
+    ],
+    "benchmark": [
+      "2026-12-22",
+      683.15,
+      455
+    ]
+  },
+  "U4025QW": {
+    "codes": [
+      "210-BMDP",
+      "7873054"
+    ],
+    "benchmark": [
+      "2026-12-22",
+      1687.78,
+      1639
+    ]
+  },
+  "PD3205U": {
+    "codes": [
+      "7089633"
+    ],
+    "benchmark": [
+      "2026-12-22",
+      550.45,
+      464.99
+    ]
+  },
+  "27GX700A-B": {
+    "codes": [
+      "12560928"
+    ]
+  },
+  "CO49DQ": {
+    "measure": [
+      [
+        "SDR peak",
+        267,
+        "nits",
+        "https://www.tomshardware.com/monitors/gaming-monitors/gigabyte-aorus-co49dq-49-inch-oled-gaming-monitor-review/3"
+      ],
+      [
+        "HDR 25% window",
+        463,
+        "nits ≈",
+        "https://www.tomshardware.com/monitors/gaming-monitors/gigabyte-aorus-co49dq-49-inch-oled-gaming-monitor-review/5"
+      ]
+    ]
+  },
+  "CU34G3S": {
+    "measure": [
+      [
+        "Total lag",
+        32,
+        "ms",
+        "https://www.tomshardware.com/reviews/aoc-cu34g3s-review/2"
+      ],
+      [
+        "ANSI contrast",
+        3100,
+        ":1 minimum",
+        "https://www.tomshardware.com/reviews/aoc-cu34g3s-review/3"
+      ]
+    ]
+  },
+  "CU34G2X": {
+    "measure": [
+      [
+        "SDR peak",
+        232,
+        "nits",
+        "https://www.tomshardware.com/reviews/aoc-cu34g2x/2"
+      ],
+      [
+        "ANSI contrast",
+        2257.7,
+        ":1",
+        "https://www.tomshardware.com/reviews/aoc-cu34g2x/2"
+      ]
+    ]
+  },
+  "GS34WQC": {
+    "measure": [
+      [
+        "ANSI contrast",
+        3366.8,
+        ":1",
+        "https://www.tomshardware.com/monitors/gaming-monitors/gigabyte-gs34wqc-34-inch-curved-gaming-monitor-review/3"
+      ]
+    ]
+  },
+  "G34WQCP": {
+    "measure": [
+      [
+        "Native contrast",
+        5029.9,
+        ":1",
+        "https://www.tomshardware.com/monitors/gaming-monitors/gigabyte-g34wqcp-34-inch-wqhd-va-190-hz-curved-gaming-monitor-review/3"
+      ],
+      [
+        "HDR contrast",
+        5093,
+        ":1",
+        "https://www.tomshardware.com/monitors/gaming-monitors/gigabyte-g34wqcp-34-inch-wqhd-va-190-hz-curved-gaming-monitor-review/5"
+      ]
+    ]
+  },
+  "34GN850-B": {
+    "benchmark": [
+      "2026-12-23",
+      1093.7,
+      397.54
+    ]
+  },
+  "34U650A-B": {
+    "benchmark": [
+      "2026-12-23",
+      384.4,
+      364.99
+    ]
+  },
+  "38WR85QC-W": {
+    "benchmark": [
+      "2026-12-23",
+      1227.73,
+      899
+    ]
+  },
+  "M34WQ": {
+    "benchmark": [
+      "2026-12-23",
+      783.68,
+      325.49
+    ]
+  },
+  "E345W-QU120D": {
+    "benchmark": [
+      "2026-12-23",
+      165.29,
+      149.97
+    ]
+  },
+  "38BN95C-W": {
+    "benchmark": [
+      "2026-12-23",
+      1017.71,
+      819
+    ]
+  },
+  "PG32UCDM": {
+    "benchmark": [
+      "2026-12-22",
+      1051.91,
+      849
+    ]
+  },
+  "PG32UCDMR": {
+    "benchmark": [
+      "2026-12-22",
+      1108.99,
+      899
+    ]
+  },
+  "32UR500K-B": {
+    "benchmark": [
+      "2026-12-22",
+      289.13,
+      199.99
+    ]
+  },
+  "PG32UCDP": {
+    "benchmark": [
+      "2026-12-22",
+      1044.19,
+      799
+    ]
+  },
+  "XG32UCG": {
+    "benchmark": [
+      "2026-12-22",
+      623.5,
+      449
+    ]
+  },
+  "MAG_321UP": {
+    "benchmark": [
+      "2026-12-22",
+      666.91,
+      569.99
+    ]
+  },
+  "U32G4ZMN": {
+    "benchmark": [
+      "2026-12-22",
+      669.92,
+      599.99
+    ]
+  },
+  "S2725QS": {
+    "benchmark": [
+      "2026-12-22",
+      271.53,
+      199.99
+    ]
+  },
+  "27US500-W": {
+    "benchmark": [
+      "2026-12-22",
+      211.88,
+      176.99
+    ]
+  },
+  "34WR55QC-B": {
+    "benchmark": [
+      "2026-12-22",
+      346.07,
+      256.99
+    ]
+  }
+}

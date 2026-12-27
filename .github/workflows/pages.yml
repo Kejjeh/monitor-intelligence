@@ -26,6 +26,8 @@ jobs:
         run: |
           python3 -B -m unittest -v
           node test_metrics.js
+          node test_research.js
+          node --check site/lab.js
           node --check site/app.js
       - name: Preserve dated observations
         if: github.event_name != 'push'

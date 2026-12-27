@@ -9,7 +9,7 @@ const link=(url,label)=>/^https:\/\//.test(url)?`<a target="_blank" rel="noopene
 const today=new Date().toISOString().slice(0,10);
 const age=s=>(Date.parse(today)-Date.parse(s.date))/86400000;
 const current=s=>s.price&&!s.failed&&(!s.end||s.end>=today)&&age(s)<=(s.feed?3:7)&&age(s)>=-1;
-const tag=s=>s.failed?'Last good check':s.end&&s.end<today?'Expired':s.stock===false?'Out of stock':s.price&&!current(s)?'Historical':s.feed?'Automatic':s.price?'Snapshot':'Review source';
+const tag=s=>s.missing?'Missing from feed':s.failed?'Last good check':s.end&&s.end<today?'Expired':s.stock===false?'Out of stock':s.price&&!current(s)?'Historical':s.feed?'Automatic':s.price?'Snapshot':'Review source';
 const date=d=>new Date(d+'T00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 const names=a=>e(a.b+' '+a.m);
@@ -18,7 +18,7 @@ const rate=a=>a.h?e(a.h)+' Hz':'—';
 let db,all,view='explore',selected,tab='Prices',compare=[],filtered=[],page=0,chart=false,metric='score',prior=50,artId=0;
 const get=id=>all.find(a=>a.id===id);
 const pageSize=12;
-const keys=['q','size','panel','res','cost','hz','kind','wide','lab','multi','priced','sort'];
+const keys=['q','size','panel','res','cost','hz','kind','wide','labtest','multi','priced','sort'];
 const read=k=>$(k).type==='checkbox'?$(k).checked:$(k).value;
 function set(k,v){if($(k).type==='checkbox')$(k).checked=!!v;else $(k).value=v||''}
 function setup(a){
@@ -28,7 +28,7 @@ function setup(a){
   a.deal=a.sources.filter(current).sort((x,y)=>x.price-y.price)[0];
   a.price=a.deal?.price;
   a.tests=a.links.filter(x=>x[0]==='Test').length;
-  a.search=[a.b,a.m,a.b+a.m,a.asin,a.alias,a.upc,a.id,a.p,a.r,...a.sources.map(s=>s.url.split('/').pop())].filter(Boolean).map(norm);
+  a.search=[a.b,a.m,a.b+a.m,a.asin,a.alias,a.upc,...(a.codes||[]),...(a.related||[]).map(id=>db.models.find(t=>t.id===id)?.upc),a.id,a.p,a.r,...a.sources.map(s=>s.url.split('/').pop())].filter(Boolean).map(norm);
   Object.assign(a,blend(a.sources,prior));
   return a;
 }
@@ -45,13 +45,14 @@ function matches(a){
     (!max||a.s>=min&&a.s<=max)&&(!read('panel')||a.p.toLowerCase().includes(read('panel').toLowerCase()))&&
     (!read('res')||a.r===read('res'))&&(!read('cost')||a.price<= +read('cost'))&&
     (!read('hz')||a.h>= +read('hz'))&&(!read('kind')||(a.reg||'Curated')===read('kind'))&&
-    (!read('wide')||a.x/a.y>2)&&(!read('lab')||a.tests)&&(!read('multi')||a.parts?.length>1)&&(!read('priced')||a.price);
+    (!read('wide')||a.x/a.y>2)&&(!read('labtest')||a.tests)&&(!read('multi')||a.parts?.length>1)&&(!read('priced')||a.price);
 }
 function saveState(){
   const p=new URLSearchParams();
   for(const k of keys)if(read(k))p.set(k,read(k));
   if(selected)p.set('model',selected.id);
   if(compare.length)p.set('compare',JSON.stringify(compare));
+  if(view==='lab')p.set('mode',mode);
   if(view!=='explore')p.set('view',view);
   if(chart)p.set('map',metric);
   if(prior!==50)p.set('prior',prior);
@@ -69,11 +70,12 @@ function update(reset=true){
   render();
 }
 function render(){
-  for(const k of ['explore','compare','sources'])$(k).hidden=view!==k;
+  for(const k of ['explore','compare','lab','sources'])$(k).hidden=view!==k;
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===view));
   $('count').textContent=compare.length;
   if(view==='explore'){list();detail()}
   if(view==='compare')matrix();
+  if(view==='lab')labView();
   if(view==='sources')sources();
   saveState();
 }
@@ -148,7 +150,7 @@ function detail(){
     </div><div class="tabs">${['Prices','Reviews','Tests & video'].map(k=>`<button data-tab="${k}" class="${k===tab?'on':''}">${k}</button>`).join('')}</div>
     <div class="pad">${tab==='Prices'?offers(a):tab==='Reviews'?ratings(a):tests(a)}
     ${a.note?'<p class="note">'+e(a.note)+'</p>':''}
-    <div class="pair"><button class="plain" id="share">Copy link</button><button class="plain" id="back">Back to list ↑</button></div></div>`;
+    <button class="plain" data-page="lab">Open research lab →</button><div class="pair"><button class="plain" id="share">Copy link</button><button class="plain" id="back">Back to list ↑</button></div></div>`;
 }
 
 function matrix(){
@@ -165,6 +167,7 @@ function matrix(){
  ${tr('Adjusted stars',a=>num(a.score)+'<small>'+(a.parts?.map(t=>e(t.v)+' '+num(t.raw)+' ('+fmt(t.n)+')').join('<br>')||'')+'</small>')}
  ${tr('Wilson · 4–5 ★',a=>pct(a.low)+(a.ref?'<small>'+e(a.ref.v)+' · n = '+fmt(a.ref.n)+'</small>':''))}
  ${tr('1–2 ★',a=>pct(a.ref?.negative))}
+ ${tr('Lab evidence',labEvidence)}
  ${tr('Research notes',a=>e(a.note||'—'))}
  ${tr('Prices & history',offers)}
  ${tr('Tests & video',tests)}
@@ -231,7 +234,8 @@ async function start(){
  all=db.models.map((a,i)=>setup({...a,i}));
  selected=get(p.get('model'));
  try{compare=[...new Set(JSON.parse(p.get('compare')||'[]'))].filter(get).slice(0,4)}catch{}
- if(['compare','sources'].includes(p.get('view')))view=p.get('view');
+ if(['Planner','Price history','Evidence'].includes(p.get('mode')))mode=p.get('mode');
+ if(['compare','lab','sources'].includes(p.get('view')))view=p.get('view');
  if(['score','s','ppi','h'].includes(p.get('map'))){chart=true;metric=p.get('map')}
  if(['Reviews','Tests & video'].includes(p.get('tab')))tab=p.get('tab');
  page=parseInt(p.get('page'))||0;

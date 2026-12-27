@@ -193,6 +193,12 @@ def update(models,state):
                     if prior.get('price') and old['date']!=TODAY:
                         past=past+[[old['date'],prior['price']]]
                     x['past']=past
+                for m,prior in old.get('rows',{}).items():
+                    if m not in rows:
+                        past=list(prior.get('past',[]))
+                        if prior.get('price') and old['date']!=TODAY:
+                            past.append([old['date'], prior['price']])
+                        rows[m]=dict(v=prior['v'],url=prior['url'],past=past,missing=True)
             state[key]=dict(date=TODAY,rows=rows,ok=True)
             print(key,len(rows),flush=True)
         except Exception as ex:
@@ -210,6 +216,13 @@ def build(models,state):
         else:
             for m,x in rows.items():
                 models[m]['sources'].append(dict(**x,feed=key,failed=not feed['ok'],date=feed['date']))
+    research=read('research.json')
+    for m,a in models.items():
+        a.update(research.get(m,{}))
+        a['codes']=list(dict.fromkeys(a.get('codes',[])+[s['url'].split('variant=')[1] for s in a['sources'] if 'variant=' in s['url']]))
+        a['related']=[r['id'] for r in extra if r.get('alias','').upper()==a['m'].upper()
+                      and r['b'].upper()==a['b'].upper() and r['r']==a['r'] and abs(r['s']-a['s'])<0.6]
+    assert set(research)<=models.keys()
     return dict(status=status,models=list(models.values())+extra)
 
 if __name__=='__main__':

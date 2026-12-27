@@ -2,3 +2,16 @@
 @media(max-width:1190px){.row{grid-template-columns:20px minmax(145px,1.6fr) 1fr .8fr .8fr 10px;padding-inline:12px;font-size:13px}.row>:nth-child(4){display:none}.thumb{width:52px}.layout{gap:14px}.filters{gap:5px}.name{gap:7px}}
 @media(max-width:960px){.layout,.columns{grid-template-columns:1fr}.bar{gap:20px}.git{display:none}nav{margin-left:auto;gap:16px}aside{position:relative;top:0;scroll-margin-top:10px}.row{grid-template-columns:22px 1.5fr 1fr .65fr .85fr .85fr 10px}.row>:nth-child(4){display:block}.art{height:190px}.title{margin-top:22px}.wrap{width:94%}.matrix th{min-width:124px}}
 @media(max-width:680px){.bar{flex-wrap:wrap;height:auto;gap:8px;padding-top:14px}nav{height:42px;margin:0;gap:22px;font-size:13px}.brand{width:100%}.title{align-items:flex-start;flex-direction:column;margin-bottom:18px}.search{width:100%}.row{grid-template-columns:17px minmax(104px,1.45fr) .9fr .82fr;gap:7px;min-height:74px;padding:13px 10px}.row>:nth-child(3),.row>:nth-child(4),.row>:nth-child(7),.row .thumb{display:none}.row small,.row.head{font-size:11px}.row .amount{font-size:13px}.actions{padding:12px 8px;gap:7px}.toggle button{padding:6px 9px}#found{font-size:11px}#sort{max-width:112px;font-size:12px;padding-inline:3px}.filters{font-size:12px}select{padding:8px 4px}.text{padding:16px}.matrix td,.matrix th{font-size:12px;padding:10px;min-width:140px}.matrix th{min-width:90px}.matrix .thumb{width:100px}footer{gap:10px}.chart{font-size:16px}#pager{font-size:12px}.chart circle{r:8}}
+#lab .columns,#lab .box,#lab .toggle,#lab h3{margin:16px 0}
+#lab .toggle{width:fit-content;background:#dfe6f2}
+#lab .toggle button{padding:10px 16px}
+#lab .matrix thead{background:#f1f5fc}
+#lab .matrix td{min-width:105px;padding:12px}
+#lab .matrix td:first-child{min-width:155px}
+#lab summary{cursor:pointer;color:var(--blue);margin:12px 0}
+.knobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+.knobs label{font-size:13px;font-weight:600}
+.knobs b{float:right;color:var(--blue)}
+.knobs input,.knobs select{display:block;width:100%;margin:9px 0}
+@media(max-width:820px){nav{gap:12px;font-size:12px}.bar{gap:7px}#lab .toggle button{padding:9px}.knobs{gap:12px}#lab .text{padding:14px}}
+@media(max-width:420px){nav{gap:9px;font-size:11px}nav button{white-space:nowrap}.bar{height:auto}nav{overflow:auto;width:100%}}

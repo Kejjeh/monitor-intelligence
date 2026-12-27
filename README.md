@@ -28,3 +28,18 @@ python -B -m http.server 8080 --bind 127.0.0.1 --directory site
 ```
 
 Use `python -B refresh.py --refresh` for an explicit network refresh. Review the changes and feed status before committing. Only site/ is deployed. GitHub Pages uses the GitHub Actions source. Scheduled jobs may run late or be paused by GitHub. See the job log and source timestamps for freshness.
+
+## Research lab
+
+Use the Research lab tab to screen one display, compare a pair overhead, check explicitly entered arm weight limits, review exact-model measurements and inspect price changes. Planner inputs live only in tab memory and reset on reload. Model choices and comparison links appear in the URL. The included controls describe a hypothetical desk. Do not interpret the rendering as an engineered fit or mount approval.
+
+research.json holds hand-checked commercial codes, dated Keepa US new Buy Box benchmarks, complaint categories, port limits and numeric results with links to the original lab protocols. Regulatory aliases are candidates only. Dates on the historical means and lows refer to when they were observed. Review allegations were manually grouped from earlier US Amazon research. Model coverage is incomplete.
+
+The price history tab uses observed-day medians per store. Missing days break streaks. The daily detector compares adjacent UTC days for the same model set using the lowest observed price on each day. It marks price drops entering the price versus pixel-density frontier. Cross-store changes may reflect a different merchant. A separate rule looks for a discount of at least 10% against the 90-day observed median once seven days exist. This is an on-site feed without push delivery.
+
+Additional checks
+
+```
+node test_research.js
+node --check site/lab.js
+```
