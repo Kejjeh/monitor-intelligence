@@ -12,7 +12,9 @@ TODAY = dt.datetime.now(dt.timezone.utc).date().isoformat()
 EPA = 'https://data.energystar.gov/resource/qbg3-d468.json?$limit=50000'
 DELL = dict(S3225QS='brmt', S3225QC='brvv', U4025QW='bmdp', AW3425DW='brrk', AW3425DWM='bpkx')
 STORES = {'INNOCN':'innocn.com', 'KTC':'us.ktcplay.com', 'Pixio':'pixiogaming.com'}
-FEEDS = list(STORES)+['Dell '+m for m in DELL]+['ENERGY STAR','MonitorPicks']
+CDW = {'U4025QW':'dell-ultrasharp-u4025qw-led-monitor-curved-40/7873054',
+       'PD3205U':'benq-designvue-pd3205u-aqcolor-4k-32-hdr-monitor/7089633'}
+FEEDS = ['CDW '+m for m in CDW]+list(STORES)+['Dell '+m for m in DELL]+['ENERGY STAR','MonitorPicks']
 def read(p):
     return json.loads(Path(p).read_text(encoding='utf-8-sig'))
 
@@ -144,7 +146,25 @@ def dell(m,sku,url,html):
         raise ValueError('no exact product')
     return {m:x}
 
+def cdw(m,path,html):
+    code=path.split('/')[-1]
+    if f'itemprop="sku">{code}<' not in html or not re.search(r'itemprop="mpn">(?:DELL-)?'+re.escape(m)+'<',html):
+        raise ValueError('wrong CDW item')
+    stock=re.search(r"'product_stock_status':'([^']+)'",html)
+    if not stock or stock[1]=='Discontinued':
+        raise ValueError('unknown or discontinued')
+    values=set(re.findall(r'content="([0-9.]+)" data-priceValue="\1">[$]',html))
+    if len(values)!=1:
+        raise ValueError('no unambiguous posted price')
+    value=values.pop()
+    if f"'product_price':'{value}'" not in html:
+        raise ValueError('price disagreement')
+    return {m:dict(v='CDW',url='https://www.cdw.com/product/'+path,price=usd(value),availability=stock[1])}
+
 def fetch(key,models):
+    if key.startswith('CDW '):
+        m=key.split()[1]
+        return cdw(m,CDW[m],get('https://www.cdw.com/product/'+CDW[m]))
     if key=='ENERGY STAR':
         return registry(json.loads(get(EPA)))
     if key=='MonitorPicks':
@@ -195,12 +215,14 @@ def build(models,state):
 if __name__=='__main__':
     db=catalog()
     state=read('feeds.json') if Path('feeds.json').exists() else {}
-    if '--refresh' in sys.argv:
+    if '--refresh' in sys.argv or '--cdw' in sys.argv:
+        if '--cdw' in sys.argv:
+            FEEDS=['CDW '+m for m in CDW]
         update(db,state)
     out=build(db,state)
     from checks import validate
     validate(out)
     write('site/catalog.json',out)
-    if '--refresh' in sys.argv:
+    if '--refresh' in sys.argv or '--cdw' in sys.argv:
         write('feeds.json',state)
     print(len(out['models']),'records')

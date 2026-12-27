@@ -9,7 +9,7 @@ const link=(url,label)=>/^https:\/\//.test(url)?`<a target="_blank" rel="noopene
 const today=new Date().toISOString().slice(0,10);
 const age=s=>(Date.parse(today)-Date.parse(s.date))/86400000;
 const current=s=>s.price&&!s.failed&&(!s.end||s.end>=today)&&age(s)<=(s.feed?3:7)&&age(s)>=-1;
-const tag=s=>s.failed?'Last good check':s.end&&s.end<today?'Expired':s.stock===false?'Out of stock':s.price&&!current(s)?'Historical':s.feed?'Automatic':'Snapshot';
+const tag=s=>s.failed?'Last good check':s.end&&s.end<today?'Expired':s.stock===false?'Out of stock':s.price&&!current(s)?'Historical':s.feed?'Automatic':s.price?'Snapshot':'Review source';
 const date=d=>new Date(d+'T00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 const names=a=>e(a.b+' '+a.m);
@@ -88,7 +88,7 @@ function list(){
     <div><b>${a.s}″ · ${e(a.p==='-'?'Unknown':a.p)}</b><small>${resolution(a)}</small></div>
     <div>${rate(a)}<small>${Math.round(a.ppi)} PPI</small></div>
     <div><b class="amount">${cash(a.price)}</b><small>${a.deal?e(a.deal.v)+' · '+date(a.deal.date):a.reg?'Registry':'No recent quote'}</small></div>
-    <div>${a.score?`<b>${num(a.score)}</b> <span class="star">★</span><small>${a.parts.length>1?a.parts.length+' stores':fmt(a.parts[0].n)+(a.sources.find(x=>x.written)&&!a.sources.some(x=>x.mean)?' written':' ratings')}</small>`:'—<small>'+(a.tests?'Test linked':'No ratings')+'</small>'}</div>
+    <div>${a.score?`<b>${num(a.score)}</b> <span class="star">★</span><small>${read('sort')==='low'&&a.low!=null?'Wilson '+pct(a.low):a.parts.length>1?a.parts.length+' stores':fmt(a.parts[0].n)+(a.sources.find(x=>x.written)&&!a.sources.some(x=>x.mean)?' written':' ratings')}</small>`:'—<small>'+(a.tests?'Test linked':'No ratings')+'</small>'}</div>
     <span class="chev">›</span></div>`).join('');
   $('pager').innerHTML=`Page ${page+1} of ${Math.ceil(filtered.length/pageSize)} <button data-move="-1" ${!page?'disabled':''}>Previous</button><button data-move="1" ${(page+1)*pageSize>=filtered.length?'disabled':''}>Next</button>`;
 }
@@ -114,7 +114,7 @@ function offers(a){
   return (a.reg?`<h3>${e(a.reg)} record</h3><p>${e(a.alias)} · ${e(a.certified)}</p>
     ${a.ports?'<p>'+e(a.ports)+'</p>':''}${a.w?'<p>On mode · '+e(a.w)+' W</p>':''}
     ${a.upc?'<p>UPC · '+e(a.upc)+'</p>':''}${a.conflict?'<div class="note">Shared UPC across records. Verify the exact suffix.</div>':''}
-    ${link(a.url,'Source record')}`:offers.length?offers.map(s=>`<div class="line"><div class="pair"><b>${link(s.url,s.v)}</b><b class="amount">${cash(s.price)}</b></div><small>${tag(s)} · ${s.date}${s.v==='Amazon'?' · '+e(a.asin):''}</small>
+    ${link(a.url,'Source record')}`:offers.length?offers.map(s=>`<div class="line"><div class="pair"><b>${link(s.url,s.v)}</b><b class="amount">${cash(s.price)}</b></div><small>${tag(s)} · ${s.date}${s.availability?` · ${e(s.availability)}`:""}${s.v==='Amazon'?' · '+e(a.asin):''}</small>
     ${s.past?.length?`<details><summary class="sub">${s.past.length} earlier price checks</summary>${s.past.slice().reverse().map(([d,p])=>`<small>${d} · ${cash(p)}</small>`).join('')}</details>`:''}</div>`).join(''):'<p>No linked offers yet.</p>')+
     (a.asin?`<p class="line">${link('https://keepa.com/product/1-'+a.asin,'Amazon price history on Keepa')}</p>`:'')+
     `<small>Check stock, seller, variant and final price at the store.</small>`;
@@ -182,7 +182,7 @@ function sources(){
  <h3>Price map</h3><p>A point is efficient when no other eligible model costs the same or less and delivers at least as much on the chosen axis with one strict improvement. Missing pairs are excluded. Panel quality, warranties and device compatibility require separate checks.</p>
  <h3>Independent evidence</h3><p>Tests link to instrumented publications. Articles include editorial guides and owner reports. Videos are linked by title or description. No model inherits results from its siblings. Display illustrations are schematic. PPI uses nominal diagonal and native resolution.</p></div>
  <div class="box text"><h2>Refresh status</h2>
- <p>Automatic feeds are checked daily in UTC. Amounts are recent posted prices before shipping, coupons and tax. Automatic prices age out after three days, dated manual observations after seven. Failed feeds retain history and drop out of pricing. Ratings remain dated snapshots.</p>
+ <p>Automatic feeds are checked daily in UTC. Amounts are recent posted prices before shipping, coupons and tax. Automatic prices age out after three days, dated manual observations after seven. Failed feeds retain history and drop out of pricing. Last observed ratings remain in the index with their dates, including after failed checks.</p>
  ${Object.entries(db.status).map(([k,v])=>`<div class="line pair"><div><b>${e(k)}</b><small>${v.date||'No successful check'} · ${v.count} records</small></div><b class="${v.ok?'positive':''}">${v.ok?'Imported':'Unavailable'}</b></div>`).join('')}
  <div class="line"><b>Amazon, Best Buy and Sam’s Club</b><small>Manual observations · dates on each record. Amazon history opens on Keepa. Member prices may require a paid plan.</small></div>
  <p>${link('https://data.energystar.gov/Active-Specifications/ENERGY-STAR-Certified-Displays/qbg3-d468','ENERGY STAR displays')} · US certified monitors, excluding signage. Certification does not establish current availability.</p>
@@ -236,7 +236,7 @@ async function start(){
  if(['Reviews','Tests & video'].includes(p.get('tab')))tab=p.get('tab');
  page=parseInt(p.get('page'))||0;
  for(const k of keys){if(p.has(k))set(k,p.get(k));$(k).addEventListener('input',()=>update())}
- if(keys.slice(5,-1).some(read))$('advanced').hidden=false;
+ if(keys.slice(5,-1).some(read)){$('advanced').hidden=false;$('more').textContent='− Filters'}
  $('totals').textContent=fmt(all.length)+' records · '+all.filter(a=>a.price).length+' recently priced · '+all.filter(a=>a.tests).length+' with independent tests';
  update(false);$('loading').hidden=true;
 }

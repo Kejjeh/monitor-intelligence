@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from refresh import catalog,usd,registry,dell,store_rows,read,build,update,TODAY
+from refresh import cdw,catalog,usd,registry,dell,store_rows,read,build,update,TODAY
 from checks import validate
 
 class ImportTests(unittest.TestCase):
@@ -31,6 +31,13 @@ class ImportTests(unittest.TestCase):
         self.assertRaises(ValueError,run,a,a)
         self.assertIsNone(run(dict(a,variants=[dict(v,available=False)]))['H27T7P']['price'])
 
+    def test_cdw(self):
+        page="""itemprop="sku">123< itemprop="mpn">DELL-S3225QS<
+        'product_stock_status':'In Stock' 'product_price':'299.99' data-priceValue="0" content="299.99" data-priceValue="299.99">$299.99 """
+        self.assertEqual(cdw('S3225QS','model/123',page)['S3225QS']['price'],299.99)
+        self.assertRaises(ValueError,cdw,'S3225QS','model/123',page.replace('In Stock','Discontinued'))
+        self.assertRaises(ValueError,cdw,'S3225QS','model/123',page.replace('QS<','QS-B<'))
+
     def test_two_schema_blocks(self):
         source='<script type="application/ld+json">{"@type":"Product","name":"AW3425DWM","sku":"abcd"}</script>'
         offer='<script type="application/ld+json">{"@type":"Product","offers":{"@id":"#abcd","price":249,"priceCurrency":"USD","availability":"https://schema.org/InStock"}}</script>'
@@ -44,7 +51,7 @@ class ImportTests(unittest.TestCase):
         with patch('refresh.fetch',side_effect=lambda k,m:{'a':dict(price=105)}):
             update({},state)
             update({},state)
-        with patch('refresh.fetch',return_value={}):
+        with patch('refresh.fetch',return_value={}), patch("builtins.print"):
             update({},state)
         self.assertFalse(state['Demo']['ok'])
         self.assertEqual(state['Demo']['date'],TODAY)

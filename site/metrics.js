@@ -14,7 +14,7 @@ function stats(s,prior=50) {
 function blend(sources,prior=50){
   const chosen=new Map();
   for(const s of sources){
-    if(s.subset||!stats(s)||s.failed)continue;
+    if(s.subset||!stats(s))continue;
     const old=chosen.get(s.v);
     if(!old||old.written&&!s.written)chosen.set(s.v,s);
   }
