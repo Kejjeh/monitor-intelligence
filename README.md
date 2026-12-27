@@ -43,3 +43,24 @@ Additional checks
 node test_research.js
 node --check site/lab.js
 ```
+## US market watch
+
+[Browse the latest scan](https://kejjeh.github.io/monitor-intelligence/?view=market). Daily GitHub Actions reads public US Dell and Staples category pages plus selected USD brand catalogs. The seller's availability flag is a screening signal. Price observations are before tax and location-specific availability checks. Data is for research, with original store links. No accounts, cookies from shoppers, API keys or paid services are used.
+
+The primary key is store and SKU. The secondary count uses brand and reported model code, including vendor-specific SKUs. Only an explicit Dell prefix is removed. Different finishes can count separately. The explorer receives a match only for a single matching Dell or Staples brand and code with supporting title text. Reports with a different suffix are not merged. Rate changes and price history are recorded once per successful UTC day. A partial scan marks absent SKUs unchecked. Missing listings are not evidence of discontinuation.
+
+RTINGS, Tom’s Hardware, PRAD and PC Gamer links come from public sitemaps. Monthly indexes are backfilled over 36 months for Tom’s Hardware and PC Gamer and updated from two recent months. The other two use full sitemap scans. Title and URL matching is approximate. Search results are discovery leads. Lab results still require editorial verification. Reddit entries are hand-curated discussion links. No scraped comment archive or consumer identity data is published.
+
+Amazon, Best Buy, Micro Center and Newegg do not have approved public daily feeds connected. Historical observations are not automatically renewed. Review [Best Buy terms](https://developer.bestbuy.com/legal) before integrating, including the temporary caching restriction.
+
+Run the public acquisition and local checks in order.
+
+```
+python -B acquire.py
+python -B publications.py
+python -B refresh.py --refresh
+python -B -m unittest -v
+node test_metrics.js
+node test_research.js
+node --check site/market.js
+```

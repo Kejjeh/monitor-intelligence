@@ -49,6 +49,7 @@ function matches(a){
 }
 function saveState(){
   const p=new URLSearchParams();
+  if(view==='market')p.set('section',new URLSearchParams(location.search).get('section')||'Offers');
   for(const k of keys)if(read(k))p.set(k,read(k));
   if(selected)p.set('model',selected.id);
   if(compare.length)p.set('compare',JSON.stringify(compare));
@@ -70,11 +71,12 @@ function update(reset=true){
   render();
 }
 function render(){
-  for(const k of ['explore','compare','lab','sources'])$(k).hidden=view!==k;
+  for(const k of ['explore','compare','lab','market','sources'])$(k).hidden=view!==k;
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===view));
   $('count').textContent=compare.length;
   if(view==='explore'){list();detail()}
   if(view==='compare')matrix();
+  if(view==='market')marketView();
   if(view==='lab')labView();
   if(view==='sources')sources();
   saveState();
@@ -235,7 +237,7 @@ async function start(){
  selected=get(p.get('model'));
  try{compare=[...new Set(JSON.parse(p.get('compare')||'[]'))].filter(get).slice(0,4)}catch{}
  if(['Planner','Price history','Evidence'].includes(p.get('mode')))mode=p.get('mode');
- if(['compare','lab','sources'].includes(p.get('view')))view=p.get('view');
+ if(['compare','lab','market','sources'].includes(p.get('view')))view=p.get('view');
  if(['score','s','ppi','h'].includes(p.get('map'))){chart=true;metric=p.get('map')}
  if(['Reviews','Tests & video'].includes(p.get('tab')))tab=p.get('tab');
  page=parseInt(p.get('page'))||0;
